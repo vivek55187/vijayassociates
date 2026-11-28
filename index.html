@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-IN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Vijay Associates — Where Vision Meets Value</title>
+    <meta
+      name="description"
+      content="Vijay Associates is a real estate consultancy and property advisory practice, established in 2005 and headquartered in Gorakhpur, Uttar Pradesh."
+    />
+    <meta name="theme-color" content="#171817" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vijay Associates" />
+    <meta property="og:title" content="Vijay Associates — Where Vision Meets Value" />
+    <meta
+      property="og:description"
+      content="Real estate consultancy and property advisory since 2005. Gorakhpur · Lucknow · Delhi · Hyderabad · Mumbai."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/brand/va-app-icon.svg" />
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+
+    <!-- Apply the saved theme before first paint (no flash) -->
+    <script>
+      ;(function () {
+        try {
+          var t = localStorage.getItem('va-theme')
+          if (t !== 'light' && t !== 'dark') t = 'dark'
+          document.documentElement.dataset.theme = t
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'light' ? '#F3EFE8' : '#171817')
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <div style="padding: 4rem 1.5rem; font-family: Georgia, serif; text-align: center; color: #f3efe8; background: #171817">
+        <h1 style="font-weight: 300">Vijay Associates</h1>
+        <p>Real estate consultancy and property advisory since 2005 — Gorakhpur, Uttar Pradesh.</p>
+        <p>Please enable JavaScript to experience this website.</p>
+      </div>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

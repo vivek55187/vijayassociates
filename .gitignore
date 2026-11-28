@@ -1,0 +1,16 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+
+# PHP backend — private or runtime files
+backend/.env
+backend/uploads/projects/*
+!backend/uploads/projects/.gitkeep
+backend/database/backups/
+
+# Deployment package (built by scripts/package-backend.ps1)
+deploy/

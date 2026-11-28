@@ -1,0 +1,540 @@
+@import 'tailwindcss';
+@import 'lenis/dist/lenis.css';
+
+/* ────────────────────────────────────────────────────────────
+   VIJAY ASSOCIATES — DESIGN TOKENS
+   Two equally premium themes. Rose gold is the signature accent;
+   in light mode it deepens to copper for legible contrast.
+   ──────────────────────────────────────────────────────────── */
+
+:root,
+:root[data-theme='dark'] {
+  --bg: #171817; /* charcoal black */
+  --bg-2: #222321; /* secondary charcoal */
+  --bg-3: #2b2c29;
+  --fg: #f3efe8; /* ivory text */
+  --fg-muted: #a8a49c;
+  --fg-soft: #d4cfc6;
+  --accent: #c98975; /* rose gold */
+  --accent-strong: #d89a86;
+  --accent-2: #d9c2a5; /* soft champagne */
+  --accent-ink: #171817;
+  --line: rgb(243 239 232 / 0.13);
+  --line-strong: rgb(243 239 232 / 0.28);
+  --scrim: 23 24 23;
+  --grain-opacity: 0.07;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f3efe8; /* warm ivory */
+  --bg-2: #eae4da; /* secondary ivory */
+  --bg-3: #e0d8cb;
+  --fg: #242321; /* primary text */
+  --fg-muted: #6c675f;
+  --fg-soft: #46433e;
+  --accent: #9d6253; /* deep copper */
+  --accent-strong: #8a5446;
+  --accent-2: #c9aa91; /* soft champagne */
+  --accent-ink: #f3efe8;
+  --line: rgb(36 35 33 / 0.13);
+  --line-strong: rgb(36 35 33 / 0.3);
+  --scrim: 23 24 23;
+  --grain-opacity: 0.05;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-soft: var(--fg-soft);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-champagne: var(--accent-2);
+  --color-accent-ink: var(--accent-ink);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  /* fixed brand colours — used on photography regardless of theme */
+  --color-ivory: #f3efe8;
+  --color-charcoal: #171817;
+  --color-charcoal-2: #222321;
+  --color-rose: #c98975;
+  --color-rose-light: #e2b4a2;
+
+  --font-serif: 'Cormorant Garamond', 'Cormorant', 'Times New Roman', serif;
+  --font-sans: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* ──────────────── Base ──────────────── */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: var(--bg);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    font-feature-settings: 'ss01', 'cv11';
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  img,
+  svg,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  html.is-locked,
+  html.is-locked body {
+    overflow: hidden;
+  }
+}
+
+/* ──────────────── Typography system ──────────────── */
+
+@layer components {
+  /* Oversized editorial display — hero & chapter titles */
+  .t-mega {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    font-size: clamp(3.4rem, 12.5vw, 15rem);
+    line-height: 0.86;
+    letter-spacing: -0.035em;
+  }
+  .t-display {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    font-size: clamp(2.9rem, 8.6vw, 9.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  .t-h1 {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    font-size: clamp(2.6rem, 6vw, 6.4rem);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+  }
+  .t-h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2.1rem, 4.2vw, 4.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .t-h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 2.4vw, 2.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  .t-lead {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(1.45rem, 2.35vw, 2.45rem);
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+  .t-body-lg {
+    font-size: clamp(1.02rem, 1.1vw, 1.16rem);
+    line-height: 1.75;
+    color: var(--fg-soft);
+  }
+  .t-body {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--fg-muted);
+  }
+  /* Small caps label, generously tracked */
+  .t-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+  .t-meta {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-num {
+    font-family: var(--font-serif);
+    font-feature-settings: 'lnum', 'pnum';
+    font-weight: 300;
+    letter-spacing: -0.04em;
+  }
+  .italic-accent {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--accent);
+  }
+
+  .container-x {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 4rem);
+    max-width: 1680px;
+  }
+
+  .hairline {
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* Skip link */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 200;
+    padding: 0.7rem 1.1rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.8rem;
+    transform: translateY(-160%);
+    transition: transform 0.3s var(--ease-out-expo);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+
+  /* Buttons — label rolls on hover, fill rises from below */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    height: 3.4rem;
+    padding-inline: 1.75rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    overflow: hidden;
+    isolation: isolate;
+    white-space: nowrap;
+    transition:
+      color 0.5s var(--ease-out-expo),
+      border-color 0.5s var(--ease-out-expo);
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    transform: translateY(101%);
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    transform: translateY(0);
+  }
+  .btn-roll {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    line-height: 1.2;
+  }
+  .btn-roll > span {
+    display: block;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+  .btn-roll > span + span {
+    position: absolute;
+    inset: 0;
+    transform: translateY(105%);
+  }
+  .btn:hover .btn-roll > span:first-child,
+  .btn:focus-visible .btn-roll > span:first-child {
+    transform: translateY(-105%);
+  }
+  .btn:hover .btn-roll > span + span,
+  .btn:focus-visible .btn-roll > span + span {
+    transform: translateY(0);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-primary::before {
+    background: var(--fg);
+  }
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    color: var(--bg);
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--line-strong);
+    color: var(--fg);
+  }
+  .btn-ghost::before {
+    background: var(--fg);
+  }
+  .btn-ghost:hover,
+  .btn-ghost:focus-visible {
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  /* On photography the palette is fixed */
+  .btn-light {
+    border: 1px solid rgb(243 239 232 / 0.45);
+    color: #f3efe8;
+  }
+  .btn-light::before {
+    background: #f3efe8;
+  }
+  .btn-light:hover,
+  .btn-light:focus-visible {
+    color: #171817;
+    border-color: #f3efe8;
+  }
+  .btn-rose {
+    background: #c98975;
+    color: #171817;
+  }
+  .btn-rose::before {
+    background: #f3efe8;
+  }
+
+  /* Animated underline link */
+  .link-line {
+    position: relative;
+    display: inline-block;
+  }
+  .link-line::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.15em;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.7s var(--ease-out-expo);
+  }
+  .link-line:hover::after,
+  .link-line:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  /* Image frame with hover zoom */
+  .img-hover img {
+    transition:
+      transform 1.4s var(--ease-out-expo),
+      filter 1s var(--ease-out-expo);
+  }
+  .img-hover:hover img {
+    transform: scale(1.06);
+  }
+
+  /* Lines split by GSAP SplitText */
+  .split-line {
+    display: block;
+  }
+}
+
+/* ──────────────── Atmosphere ──────────────── */
+
+/* Static film grain for a cinematic finish */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* Native cursor is hidden only while the custom cursor is active */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor input,
+html.has-cursor textarea,
+html.has-cursor select,
+html.has-cursor [contenteditable] {
+  cursor: text !important;
+}
+html.has-cursor select {
+  cursor: pointer !important;
+}
+
+/* ──────────────── Theme transition ──────────────── */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-fade,
+html.theme-fade * {
+  transition:
+    background-color 0.7s var(--ease-out-expo),
+    color 0.7s var(--ease-out-expo),
+    border-color 0.7s var(--ease-out-expo),
+    fill 0.7s var(--ease-out-expo) !important;
+}
+
+/* ──────────────── Utilities ──────────────── */
+
+@keyframes va-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: va-pulse 2.6s var(--ease-out-expo) infinite;
+}
+
+@keyframes va-scroll-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.scroll-cue {
+  animation: va-scroll-cue 2.4s var(--ease-in-out-quart) infinite;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Inputs */
+.field {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  padding: 1.55rem 0 0.7rem;
+  color: var(--fg);
+  font-size: 1.05rem;
+  border-radius: 0;
+  transition: border-color 0.4s var(--ease-out-expo);
+  appearance: none;
+}
+.field:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+.field:focus-visible {
+  outline: none;
+}
+.field[aria-invalid='true'] {
+  border-bottom-color: #d0705d;
+}
+textarea.field {
+  resize: vertical;
+  min-height: 8.5rem;
+}
+select.field option {
+  background: var(--bg-2);
+  color: var(--fg);
+}
+
+/* ──────────────── Motion preferences ──────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Footer is revealed from beneath the page when it fits the viewport */
+.footer-reveal[data-sticky='true'] {
+  position: sticky;
+  bottom: 0;
+}
