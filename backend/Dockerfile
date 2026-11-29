@@ -15,6 +15,13 @@ RUN docker-php-ext-install pdo_mysql opcache \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
+# mod_php requires exactly ONE Apache MPM: prefork. Remove every other MPM
+# so Apache cannot fail with "AH00534: More than one MPM loaded".
+RUN rm -f /etc/apache2/mods-enabled/mpm_*.load /etc/apache2/mods-enabled/mpm_*.conf \
+    && a2enmod mpm_prefork \
+    && ls /etc/apache2/mods-enabled/ | grep '^mpm_' \
+    && test "$(ls /etc/apache2/mods-enabled/ | grep -c '^mpm_.*\.load$')" = "1"
+
 # Production PHP settings and the Apache site that listens on $PORT.
 COPY docker/php-production.ini /usr/local/etc/php/conf.d/zz-vijay-production.ini
 COPY docker/apache-site.conf /etc/apache2/sites-available/000-default.conf

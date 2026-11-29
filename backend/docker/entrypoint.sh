@@ -29,5 +29,17 @@ if [ "${AUTO_MIGRATE:-1}" = "1" ]; then
     done
 fi
 
+# Guard: mod_php needs exactly one MPM (prefork). If anything re-enabled
+# another MPM, switch it off before Apache starts.
+for mpm in /etc/apache2/mods-enabled/mpm_*.load; do
+    case "$mpm" in
+        */mpm_prefork.load) ;;
+        *) echo "[startup] Disabling extra Apache MPM: $(basename "$mpm")"
+           rm -f "$mpm" "${mpm%.load}.conf" ;;
+    esac
+done
+[ -e /etc/apache2/mods-enabled/mpm_prefork.load ] || a2enmod -q mpm_prefork
+
+echo "[startup] Apache MPM: $(ls /etc/apache2/mods-enabled/ | grep '^mpm_.*\.load$' | tr '\n' ' ')"
 echo "[startup] Starting Apache on port $PORT"
 exec "$@"
