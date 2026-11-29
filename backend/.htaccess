@@ -24,6 +24,11 @@ Options -Indexes
     Require all denied
 </FilesMatch>
 
+# Never serve build / deployment files
+<FilesMatch "^(Dockerfile|railway.json|docker-compose.*)$">
+    Require all denied
+</FilesMatch>
+
 # Never serve SQL dumps, logs, Markdown notes or example files
 <FilesMatch "\.(sql|log|md|example|ps1|zip)$">
     Require all denied

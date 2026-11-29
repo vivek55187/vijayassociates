@@ -1,0 +1,2 @@
+# Container build files: never reachable from the browser.
+Require all denied
