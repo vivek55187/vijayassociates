@@ -17,7 +17,10 @@ require_once __DIR__ . '/partials/auth_layout.php';
 
 start_admin_session();
 
-$isLocalRequest = in_array(client_ip(), ['127.0.0.1', '::1'], true);
+// "Local" means the request really comes from this computer (raw socket
+// address, not a forwarded header) — and never counts in production, where
+// the setup key is always required.
+$isLocalRequest = !IS_PRODUCTION && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
 $setupKeyRequired = ADMIN_SETUP_KEY !== '';
 
 // 1. Disabled after the first admin exists.

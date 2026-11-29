@@ -67,21 +67,37 @@ function env(string $key, string $default = ''): string
     return ($fromServer === false || $fromServer === '') ? $default : $fromServer;
 }
 
+// Railway sets RAILWAY_ENVIRONMENT automatically on every deployment.
+define('ON_RAILWAY', env('RAILWAY_ENVIRONMENT') !== '' || env('RAILWAY_ENVIRONMENT_NAME') !== '');
+
 // ---------------- Application ----------------
 define('APP_NAME', 'Vijay Associates');
-define('APP_ENV', env('APP_ENV', 'local'));            // "local" or "production"
+define('APP_ENV', env('APP_ENV', ON_RAILWAY ? 'production' : 'local'));  // "local" or "production"
 define('APP_KEY', env('APP_KEY', 'change-this-local-key')); // used to anonymise IP addresses
 
 // ---------------- Database (MySQL / MariaDB) ----------------
-define('DB_HOST', env('DB_HOST', 'localhost'));
-define('DB_PORT', env('DB_PORT', '3306'));
-define('DB_NAME', env('DB_NAME', 'vijay_associates'));
-define('DB_USER', env('DB_USER', 'root'));
-define('DB_PASS', env('DB_PASS', ''));
+// Order of preference:
+//   1. DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS        (any host, or XAMPP defaults)
+//   2. Railway MySQL variables: MYSQLHOST, MYSQLPORT, MYSQLDATABASE, MYSQLUSER, MYSQLPASSWORD
+//   3. A connection URL: DATABASE_URL or MYSQL_URL  (mysql://user:pass@host:port/database)
+$databaseUrlText = env('DATABASE_URL', env('MYSQL_URL'));
+$databaseUrl = $databaseUrlText !== '' ? (parse_url($databaseUrlText) ?: []) : [];
+$urlPart = fn (string $part, string $fallback): string =>
+    (isset($databaseUrl[$part]) && $databaseUrl[$part] !== '' && $databaseUrl[$part] !== '/')
+        ? urldecode(ltrim((string) $databaseUrl[$part], '/'))
+        : $fallback;
+define('DB_HOST', env('DB_HOST', env('MYSQLHOST', $urlPart('host', 'localhost'))));
+define('DB_PORT', env('DB_PORT', env('MYSQLPORT', $urlPart('port', '3306'))));
+define('DB_NAME', env('DB_NAME', env('MYSQLDATABASE', $urlPart('path', 'vijay_associates'))));
+define('DB_USER', env('DB_USER', env('MYSQLUSER', $urlPart('user', 'root'))));
+define('DB_PASS', env('DB_PASS', env('MYSQLPASSWORD', $urlPart('pass', ''))));
+unset($databaseUrlText, $urlPart);
+unset($databaseUrl);
 
 define('IS_PRODUCTION', APP_ENV === 'production');
-// Set TRUST_PROXY=1 only if your host terminates HTTPS on a proxy (X-Forwarded-Proto).
-define('TRUST_PROXY', env('TRUST_PROXY', '0') === '1');
+// TRUST_PROXY=1 when HTTPS is handled by a proxy in front of PHP (Railway, Render,
+// Cloudflare…). On Railway it is switched on automatically.
+define('TRUST_PROXY', env('TRUST_PROXY', ON_RAILWAY ? '1' : '0') === '1');
 
 // ---------------- CORS: websites allowed to call this API ----------------
 // Comma-separated list. In production put ONLY the live website addresses,
@@ -99,7 +115,7 @@ unset($allowedOrigins);
 
 // Public address of this backend (used to build image URLs). Leave empty
 // locally — it is then worked out from the current request.
-define('PUBLIC_BASE_URL', rtrim(env('PUBLIC_BASE_URL', ''), '/'));
+define('PUBLIC_BASE_URL', rtrim(env('PUBLIC_BASE_URL', env('RAILWAY_PUBLIC_DOMAIN') !== '' ? 'https://' . env('RAILWAY_PUBLIC_DOMAIN') : ''), '/'));
 
 // ---------------- Business details ----------------
 define('BUSINESS_EMAIL', env('BUSINESS_EMAIL', 'vijayassociates55187@gmail.com'));
@@ -159,8 +175,8 @@ if (IS_PRODUCTION) {
     if (APP_KEY === 'change-this-local-key' || strlen(APP_KEY) < 24) {
         $configProblems[] = 'APP_KEY must be a long random value';
     }
-    if (DB_USER === 'root' || DB_PASS === '') {
-        $configProblems[] = 'use a dedicated database user with a strong password (not root / empty)';
+    if (DB_PASS === '') {
+        $configProblems[] = 'the database password is empty — use a strong password';
     }
     if (ALLOWED_ORIGINS === []) {
         $configProblems[] = 'ALLOWED_ORIGINS has no https:// website — the React site cannot call the API';

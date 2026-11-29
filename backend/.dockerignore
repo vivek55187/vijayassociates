@@ -1,0 +1,12 @@
+# Never put secrets, local data or test pages in the image
+.env
+.env.*
+!.env.example
+!.env.production.example
+dev/
+database/backups/
+uploads/projects/*
+!uploads/projects/.gitkeep
+*.log
+*.zip
+.DS_Store

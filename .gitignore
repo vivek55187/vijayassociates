@@ -14,3 +14,8 @@ backend/database/backups/
 
 # Deployment package (built by scripts/package-backend.ps1)
 deploy/
+
+# Backend secrets: only the two templates may be committed
+backend/.env.*
+!backend/.env.example
+!backend/.env.production.example

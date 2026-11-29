@@ -73,7 +73,27 @@ function e(?string $text): string
 /** The visitor's IP address (used only for rate limiting, stored as a hash). */
 function client_ip(): string
 {
-    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    $remote = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    if (!TRUST_PROXY) {
+        return $remote;
+    }
+    // Behind a proxy (Railway), REMOTE_ADDR is the proxy itself. X-Real-IP is
+    // set by the proxy; otherwise use the LAST X-Forwarded-For entry — the one
+    // the proxy added. Earlier entries can be faked by the visitor.
+    $candidates = [];
+    if (!empty($_SERVER['HTTP_X_REAL_IP'])) {
+        $candidates[] = trim($_SERVER['HTTP_X_REAL_IP']);
+    }
+    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $parts = array_map('trim', explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']));
+        $candidates[] = end($parts);
+    }
+    foreach ($candidates as $candidate) {
+        if (filter_var($candidate, FILTER_VALIDATE_IP)) {
+            return $candidate;
+        }
+    }
+    return $remote;
 }
 
 function is_https(): bool
@@ -83,7 +103,8 @@ function is_https(): bool
     }
     // Many hosts put HTTPS on a proxy / load balancer in front of PHP.
     // Trust its header only when TRUST_PROXY=1 is set in .env.
-    return TRUST_PROXY && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    $forwardedProto = strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')[0]));
+    return TRUST_PROXY && $forwardedProto === 'https';
 }
 
 /**
