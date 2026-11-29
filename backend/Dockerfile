@@ -6,9 +6,12 @@
 # ------------------------------------------------------------------
 FROM php:8.3-apache
 
-# PHP extensions: PDO + PDO MySQL for the database, OPcache for speed.
-# (fileinfo, openssl, mbstring, json and session are already built in.)
-RUN docker-php-ext-install pdo pdo_mysql opcache \
+# PHP extensions: PDO MySQL for the database, OPcache for speed.
+# (PDO itself, fileinfo, openssl, mbstring, json and session are already
+#  compiled into the official image — installing PDO again only adds a
+#  "Module already loaded" warning.)
+RUN docker-php-ext-install pdo_mysql opcache \
+    && php -m | grep -qi '^pdo_mysql$' \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
